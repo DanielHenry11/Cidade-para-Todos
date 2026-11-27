@@ -422,7 +422,7 @@
     </div>
   </aside>
 
-  <!-- Plugin Oficial VLibras (Alinhado na mesma altura na direita) -->
+  <!-- Plugin Oficial VLibras (posicionado acima do botão de acessibilidade da esquerda) -->
   <div vw class="enabled">
     <div vw-access-button class="active"></div>
     <div vw-plugin-wrapper>
@@ -431,7 +431,11 @@
   </div>
   <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
   <script>
-    new window.VLibras.Widget('https://vlibras.gov.br/app');
+    new window.VLibras.Widget({ rootPath: 'https://vlibras.gov.br/app', position: 'l' });
+    if (window.VLibrasWidget && window.VLibrasWidget.access) {
+      window.VLibrasWidget.access.style.top = 'calc(40vh - 74px)';
+      window.VLibrasWidget.access.style.left = '2px';
+    }
   </script>
 
   <!-- Auxiliares visuais das ferramentas -->

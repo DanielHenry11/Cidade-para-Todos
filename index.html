@@ -24,10 +24,28 @@
 
   <header class="header">
     <div class="container header-inner">
-      <a class="brand" href="#inicio" aria-label="Inclui+, página inicial">
-        <span class="brand-mark" aria-hidden="true">i+</span>
-        <span>inclui<span class="brand-plus">+</span><small>ACESSIBILIDADE PARA TODOS</small></span>
-      </a>
+      <div class="header-brands">
+        <a class="brand" href="#inicio" aria-label="Inclui+, página inicial">
+          <span class="brand-mark" aria-hidden="true">i+</span>
+          <span>inclui<span class="brand-plus">+</span><small>ACESSIBILIDADE PARA TODOS</small></span>
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <svg class="brand-ifrn" viewBox="0 0 385 104" role="img" aria-label="Instituto Federal do Rio Grande do Norte - Campus Natal-Zona Norte">
+          <circle cx="13" cy="13" r="11.5" fill="#cd191e"/>
+          <rect x="29" y="2" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="55" y="2" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="3" y="28" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="29" y="28" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="3" y="54" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="29" y="54" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="55" y="54" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="3" y="80" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <rect x="29" y="80" width="22" height="22" rx="3.5" fill="#32a041"/>
+          <text x="93" y="34" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="25.5" fill="#111111" letter-spacing="0.3">INSTITUTO FEDERAL</text>
+          <text x="93" y="65" font-family="Inter, Arial, sans-serif" font-weight="400" font-size="23.5" fill="#111111">Rio Grande do Norte</text>
+          <text x="93" y="96" font-family="Inter, Arial, sans-serif" font-weight="400" font-size="23.5" fill="#111111">Campus Natal-Zona Norte</text>
+        </svg>
+      </div>
       <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menu">☰</button>
       <nav id="mainNav" class="nav" aria-label="Navegação principal">
         <a href="#inicio">Início</a>
@@ -321,7 +339,7 @@
     </div>
   </footer>
 
-  <!-- Botão Lateral Esquerdo de Acessibilidade -->
+  <!-- Botão Lateral Direito de Acessibilidade -->
   <div class="ht-floating-dock" aria-label="Atalho de acessibilidade">
     <button type="button" class="ht-dock-btn ht-dock-single" id="htOpenA11y" aria-label="Abrir menu de acessibilidade" title="Acessibilidade">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
@@ -352,7 +370,6 @@
           <span>Alto Contraste</span>
         </button>
         <button type="button" class="ht-tool-card" data-ht-tool="hideImages">
-          <span class="ht-card-ico">🖼️</span>
           <span>Esconder imagens</span>
         </button>
       </div>
@@ -387,11 +404,9 @@
       <div class="ht-group-title">Navegação</div>
       <div class="ht-cards-grid">
         <button type="button" class="ht-tool-card" data-ht-tool="siteReader">
-          <span class="ht-card-ico">🗣️</span>
           <span>Leitor de sites</span>
         </button>
         <button type="button" class="ht-tool-card" data-ht-tool="readingMode">
-          <span class="ht-card-ico">📖</span>
           <span>Modo de leitura</span>
         </button>
         <button type="button" class="ht-tool-card" data-ht-tool="readingMask">
@@ -403,26 +418,22 @@
           <span>Guia de leitura</span>
         </button>
         <button type="button" class="ht-tool-card" data-ht-tool="highlightLinks">
-          <span class="ht-card-ico">🔗</span>
           <span>Destaque de links</span>
         </button>
         <button type="button" class="ht-tool-card" data-ht-tool="magnifier">
-          <span class="ht-card-ico">🔍</span>
           <span>Lupa de Conteúdo</span>
         </button>
         <button type="button" class="ht-tool-card" data-ht-tool="pauseAnimations">
-          <span class="ht-card-ico">⏸️</span>
           <span>Pausar Animações</span>
         </button>
         <button type="button" class="ht-tool-card" data-ht-tool="muteSounds">
-          <span class="ht-card-ico">🔇</span>
           <span>Parar Sons</span>
         </button>
       </div>
     </div>
   </aside>
 
-  <!-- Plugin Oficial VLibras (posicionado acima do botão de acessibilidade da esquerda) -->
+  <!-- Plugin Oficial VLibras (posicionado no lado direito acima do botão de acessibilidade) -->
   <div vw class="enabled">
     <div vw-access-button class="active"></div>
     <div vw-plugin-wrapper>
@@ -431,10 +442,11 @@
   </div>
   <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
   <script>
-    new window.VLibras.Widget({ rootPath: 'https://vlibras.gov.br/app', position: 'l' });
+    new window.VLibras.Widget({ rootPath: 'https://vlibras.gov.br/app', position: 'r' });
     if (window.VLibrasWidget && window.VLibrasWidget.access) {
       window.VLibrasWidget.access.style.top = 'calc(40vh - 74px)';
-      window.VLibrasWidget.access.style.left = '2px';
+      window.VLibrasWidget.access.style.right = '2px';
+      window.VLibrasWidget.access.style.left = 'auto';
     }
   </script>
 

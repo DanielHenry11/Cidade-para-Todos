@@ -28,6 +28,7 @@ body {
     line-height: 1.65;
     color: var(--ink);
     background: #fff;
+    overflow-x: hidden;
 }
 
 a {
@@ -55,8 +56,14 @@ p {
 }
 
 .container {
-    width: min(1160px, calc(100% - 44px));
+    width: min(1360px, 92%);
     margin: auto;
+    padding-inline: clamp(24px, 4vw, 56px);
+}
+
+.topbar .container,
+.header .container {
+    padding-inline: 0;
 }
 
 .section {
@@ -118,6 +125,26 @@ p {
     align-items: center;
     justify-content: space-between;
     gap: 22px;
+}
+
+.header-brands {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-left: -18px;
+}
+
+.brand-divider {
+    width: 1px;
+    height: 36px;
+    background: var(--line);
+}
+
+.brand-ifrn {
+    height: 44px;
+    width: auto;
+    display: block;
+    object-fit: contain;
 }
 
 .brand {
@@ -183,15 +210,22 @@ p {
 .hero {
     background: linear-gradient(115deg, #f2f8fa 0%, #f0f8f7 55%, #e2f1ef 100%);
     overflow: hidden;
+    display: flex;
+    align-items: center;
 }
 
 .hero-grid {
-    min-height: 530px;
+    width: 100%;
+    min-height: calc(100vh - 196px);
     display: grid;
-    grid-template-columns: 1.05fr .95fr;
+    grid-template-columns: 1.1fr .9fr;
     align-items: center;
-    gap: 50px;
-    padding: 65px 0;
+    gap: clamp(32px, 5vw, 72px);
+    padding: clamp(48px, 6vh, 80px) 0;
+}
+
+.hero-copy {
+    padding-left: clamp(8px, 1.5vw, 24px);
 }
 
 .eyebrow {
@@ -216,7 +250,7 @@ p {
 }
 
 h1 {
-    font-size: clamp(2.375rem, 5vw, 3.75rem);
+    font-size: clamp(2.375rem, 4.5vw, 4rem);
     line-height: 1.08;
     letter-spacing: -2.5px;
     color: var(--navy);
@@ -236,8 +270,8 @@ h1 {
 }
 
 .hero-copy>p {
-    font-size: 1.0625rem;
-    max-width: 560px;
+    font-size: clamp(1rem, 1.15vw, 1.15rem);
+    max-width: 620px;
     color: #536976;
     line-height: 1.8;
 }
@@ -307,6 +341,9 @@ h1 {
 
 .hero-visual {
     height: 380px;
+    width: 100%;
+    max-width: 480px;
+    justify-self: center;
     position: relative;
     display: grid;
     place-items: center;
@@ -462,7 +499,7 @@ h1 {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 15px;
+    padding: 8px 18px;
     text-decoration: none;
     border-right: 1px solid var(--line);
 }
@@ -473,6 +510,7 @@ h1 {
 
 .quick-grid>a:last-child {
     border: 0;
+    padding-right: 0;
 }
 
 .quick-icon {
@@ -505,7 +543,7 @@ h1 {
 .about-grid {
     display: grid;
     grid-template-columns: .85fr 1.15fr;
-    gap: 85px;
+    gap: clamp(40px, 6vw, 95px);
 }
 
 .about-text>p {
@@ -560,7 +598,7 @@ h1 {
 .feature-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 17px;
+    gap: 20px;
 }
 
 .feature-card {
@@ -638,7 +676,7 @@ h1 {
 .directory-tools {
     display: grid;
     grid-template-columns: 1.6fr 1fr 1fr;
-    gap: 12px;
+    gap: 14px;
     margin: 26px 0;
 }
 
@@ -678,7 +716,7 @@ h1 {
 .news-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 20px;
 }
 
 .place-card {
@@ -754,7 +792,7 @@ h1 {
 .rights-grid {
     display: grid;
     grid-template-columns: .85fr 1.15fr;
-    gap: 75px;
+    gap: clamp(40px, 6vw, 85px);
 }
 
 .rights-grid>div:first-child>p {
@@ -806,7 +844,7 @@ h1 {
 .report-grid {
     display: grid;
     grid-template-columns: .9fr 1.1fr;
-    gap: 75px;
+    gap: clamp(40px, 6vw, 85px);
     align-items: start;
 }
 
@@ -906,7 +944,7 @@ h1 {
 }
 
 .news-grid {
-    gap: 17px;
+    gap: 20px;
 }
 
 .news-card {
@@ -1043,27 +1081,41 @@ body.readable-font {
 }
 
 /* =========================================================
-   BOTÃO ESQUERDO (ACESSIBILIDADE) + VLIBRAS DIREITO NA MESMA ALTURA
+   BOTÃO DIREITO (ACESSIBILIDADE) + VLIBRAS DIREITO NA MESMA ALTURA
    ========================================================= */
 .ht-floating-dock {
     position: fixed;
-    left: 0;
+    right: 0;
+    left: auto;
     top: 40%;
     transform: translateY(-50%);
     z-index: 9990;
     display: flex;
     align-items: center;
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
+    transition: opacity 0.25s ease;
+}
+
+.ht-floating-dock.is-transparent,
+div[vw].enabled.is-transparent {
+    opacity: 0.35 !important;
+}
+
+.ht-floating-dock.is-transparent:hover,
+.ht-floating-dock.is-transparent:focus-within,
+div[vw].enabled.is-transparent:hover,
+div[vw].enabled.is-transparent:focus-within {
+    opacity: 1 !important;
 }
 
 .ht-dock-btn.ht-dock-single {
     background: #003b8e;
     color: #ffffff;
     border: 1.5px solid #ffffff;
-    border-left: 0;
+    border-right: 0;
     width: 44px;
     height: 44px;
-    border-radius: 0 12px 12px 0;
+    border-radius: 12px 0 0 12px;
     padding: 0;
     display: inline-flex;
     align-items: center;
@@ -1075,10 +1127,10 @@ body.readable-font {
 .ht-dock-btn.ht-dock-single:hover,
 .ht-dock-btn.ht-dock-single:focus-visible {
     background: #002d6e;
-    transform: translateX(2px);
+    transform: translateX(-2px);
 }
 
-/* Alinha o widget oficial do VLibras na direita exatamente na mesma altura (40%) */
+/* Alinha o widget oficial do VLibras na direita acima do botão de acessibilidade */
 div[vw].enabled {
     top: 40% !important;
     right: 0 !important;
@@ -1086,12 +1138,14 @@ div[vw].enabled {
     transform: translateY(-50%) !important;
     margin-top: 0 !important;
     z-index: 9990 !important;
+    transition: opacity 0.25s ease !important;
 }
 
 /* --- JANELA LATERAL DE ACESSIBILIDADE --- */
 .ht-a11y-drawer {
     position: fixed;
-    left: 12px;
+    right: 12px;
+    left: auto;
     top: 86px;
     bottom: 18px;
     width: min(330px, calc(100vw - 24px));
@@ -1315,6 +1369,15 @@ body.ht-reading-mode main {
 }
 
 @media (max-width: 980px) {
+    .header-brands {
+        margin-left: 0;
+        gap: 12px;
+    }
+
+    .brand-ifrn {
+        height: 36px;
+    }
+
     .nav {
         gap: 12px;
     }
@@ -1328,7 +1391,13 @@ body.ht-reading-mode main {
     }
 
     .hero-grid {
-        gap: 20px;
+        min-height: auto;
+        gap: 24px;
+        padding: 48px 0;
+    }
+
+    .hero-copy {
+        padding-left: 0;
     }
 
     .feature-grid {
@@ -1358,10 +1427,24 @@ body.ht-reading-mode main {
 @media (max-width: 720px) {
     .container {
         width: min(100% - 32px, 560px);
+        padding-inline: 0;
     }
 
     .header-inner {
         height: 70px;
+    }
+
+    .header-brands {
+        gap: 10px;
+    }
+
+    .brand-divider {
+        height: 28px;
+    }
+
+    .brand-ifrn {
+        height: 30px;
+        max-width: 130px;
     }
 
     .menu-toggle {

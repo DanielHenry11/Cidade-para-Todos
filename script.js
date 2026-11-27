@@ -117,6 +117,56 @@ function showToast(message) {
         }
     });
 
+    // --- TRANSPARÊNCIA AUTOMÁTICA DOS BOTÕES LATERAIS SOBRE TEXTOS ---
+    const isOverText = (rect) => {
+        if (!rect || rect.width === 0 || rect.height === 0) return false;
+        const points = [
+            [rect.left + rect.width * 0.25, rect.top + rect.height * 0.25],
+            [rect.left + rect.width * 0.75, rect.top + rect.height * 0.25],
+            [rect.left + rect.width * 0.5, rect.top + rect.height * 0.5],
+            [rect.left + rect.width * 0.25, rect.top + rect.height * 0.75],
+            [rect.left + rect.width * 0.75, rect.top + rect.height * 0.75]
+        ];
+
+        for (const [x, y] of points) {
+            const stack = document.elementsFromPoint(x, y);
+            for (const el of stack) {
+                if (el.closest(".ht-floating-dock") || el.closest("[vw]") || el.closest(".ht-a11y-drawer")) {
+                    continue;
+                }
+                const hasDirectText = Array.from(el.childNodes).some(
+                    node => node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0
+                );
+                if (hasDirectText) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+
+    const updateFloatingButtonsTransparency = () => {
+        const dock = document.querySelector(".ht-floating-dock");
+        if (dock) {
+            dock.classList.toggle("is-transparent", isOverText(dock.getBoundingClientRect()));
+        }
+
+        const vwContainer = document.querySelector("div[vw].enabled");
+        const vwButton = document.querySelector("[vw-access-button]");
+        if (vwContainer) {
+            const targetRect = (vwButton && vwButton.offsetWidth > 0)
+                ? vwButton.getBoundingClientRect()
+                : vwContainer.getBoundingClientRect();
+            vwContainer.classList.toggle("is-transparent", isOverText(targetRect));
+        }
+    };
+
+    window.addEventListener("scroll", updateFloatingButtonsTransparency, { passive: true });
+    window.addEventListener("resize", updateFloatingButtonsTransparency, { passive: true });
+    window.addEventListener("load", updateFloatingButtonsTransparency);
+    setTimeout(updateFloatingButtonsTransparency, 600);
+    setTimeout(updateFloatingButtonsTransparency, 1500);
+
     // --- FERRAMENTAS DO MENU DE ACESSIBILIDADE ---
     const state = {
         fontSize: 0,
@@ -278,6 +328,7 @@ function showToast(message) {
                     updateCardUI(tool, state.muteSounds);
                     break;
             }
+            updateFloatingButtonsTransparency();
         });
     });
 
@@ -293,6 +344,7 @@ function showToast(message) {
         if ("speechSynthesis" in window) speechSynthesis.cancel();
         document.querySelectorAll(".ht-tool-card").forEach(c => c.classList.remove("active"));
         document.querySelectorAll(".ht-step-dots").forEach(d => { d.textContent = ""; });
+        updateFloatingButtonsTransparency();
         showToast("Configurações de acessibilidade restauradas.");
     });
 })();

@@ -30,50 +30,30 @@ function renderPlaces() {
 ["placeSearch", "placeType", "placeFeature"].forEach(id => $(id).addEventListener(id === "placeSearch" ? "input" : "change", renderPlaces));
 renderPlaces();
 
-const panel = $("accessPanel"), backdrop = $("panelBackdrop");
-const togglePanel = open => {
-    panel.hidden = backdrop.hidden = !open;
-    $(open ? "closeAccess" : "openAccess").focus();
-};
-$("openAccess").addEventListener("click", () => togglePanel(true));
-$("closeAccess").addEventListener("click", () => togglePanel(false));
-backdrop.addEventListener("click", () => togglePanel(false));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) togglePanel(false); });
-
 let fontSize = 16;
 const setFont = delta => {
     fontSize = delta === null ? 16 : Math.min(22, Math.max(14, fontSize + delta));
     document.documentElement.style.setProperty("--base", `${fontSize}px`);
 };
-const setToggle = (cls, btnId, onText, offText, value) => {
-    document.body.classList.toggle(cls, value);
-    const btn = $(btnId);
-    btn.setAttribute("aria-pressed", String(value));
-    btn.textContent = value ? onText : offText;
-};
-const hasContrast = () => document.body.classList.contains("high-contrast");
-const hasReadable = () => document.body.classList.contains("readable-font");
 
-$("fontUp").addEventListener("click", () => setFont(1));
-$("fontDown").addEventListener("click", () => setFont(-1));
-$("contrastToggle").addEventListener("click", () => setToggle("high-contrast", "contrastToggle", "Ativado", "Desativado", !hasContrast()));
-$("fontToggle").addEventListener("click", () => setToggle("readable-font", "fontToggle", "Ativada", "Desativada", !hasReadable()));
-$("resetAccess").addEventListener("click", () => {
-    setFont(null);
-    setToggle("high-contrast", "contrastToggle", "Ativado", "Desativado", false);
-    setToggle("readable-font", "fontToggle", "Ativada", "Desativada", false);
-    showToast("Configurações restauradas.");
+document.querySelector('[data-action="font-up"]').addEventListener("click", () => {
+    setFont(1);
+    showToast("Texto ampliado.");
 });
-document.querySelector('[data-action="font-up"]').addEventListener("click", () => { setFont(1); showToast("Texto ampliado."); });
+
 document.querySelector('[data-action="contrast"]').addEventListener("click", () => {
-    setToggle("high-contrast", "contrastToggle", "Ativado", "Desativado", !hasContrast());
+    document.body.classList.toggle("high-contrast");
     showToast("Preferência de contraste atualizada.");
 });
 
 $("readPage").addEventListener("click", () => {
     const btn = $("readPage");
     if (!("speechSynthesis" in window)) return showToast("A leitura por voz não está disponível neste navegador.");
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); btn.textContent = "Ouvir conteúdo"; return; }
+    if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+        btn.textContent = "Ouvir conteúdo";
+        return;
+    }
     const utterance = new SpeechSynthesisUtterance(document.querySelector("main").innerText);
     utterance.lang = "pt-BR";
     utterance.rate = 0.95;
@@ -112,3 +92,207 @@ function showToast(message) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
+
+/* =========================================================
+   CONTROLADOR DO MENU LATERAL DE ACESSIBILIDADE
+   ========================================================= */
+(() => {
+    const a11yDrawer = $("htA11yDrawer");
+    const openA11yBtn = $("htOpenA11y");
+    const closeA11yBtn = $("htCloseA11y");
+
+    const openA11y = () => {
+        a11yDrawer.hidden = false;
+    };
+
+    openA11yBtn.addEventListener("click", () => {
+        a11yDrawer.hidden ? openA11y() : (a11yDrawer.hidden = true);
+    });
+
+    closeA11yBtn.addEventListener("click", () => { a11yDrawer.hidden = true; });
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && !a11yDrawer.hidden) {
+            a11yDrawer.hidden = true;
+        }
+    });
+
+    // --- FERRAMENTAS DO MENU DE ACESSIBILIDADE ---
+    const state = {
+        fontSize: 0,
+        lineHeight: 0,
+        letterSpacing: 0,
+        contrast: false,
+        readableFont: false,
+        boldText: false,
+        siteReader: false,
+        readingMode: false,
+        readingMask: false,
+        readingGuide: false,
+        highlightLinks: false,
+        magnifier: false,
+        hideImages: false,
+        pauseAnimations: false,
+        muteSounds: false
+    };
+
+    const guideBar = $("htReadingGuideBar");
+    const maskTop = $("htReadingMaskTop");
+    const maskBottom = $("htReadingMaskBottom");
+    const magTooltip = $("htMagnifierTooltip");
+
+    document.addEventListener("mousemove", (e) => {
+        if (state.readingGuide) {
+            guideBar.style.top = `${e.clientY}px`;
+        }
+        if (state.readingMask) {
+            const band = 70;
+            maskTop.style.height = `${Math.max(0, e.clientY - band)}px`;
+            maskBottom.style.top = `${Math.min(window.innerHeight, e.clientY + band)}px`;
+        }
+        if (state.magnifier) {
+            const el = document.elementFromPoint(e.clientX, e.clientY);
+            const text = el && !el.closest(".ht-a11y-drawer") ? el.innerText?.trim() : "";
+            if (text && text.length < 220) {
+                magTooltip.hidden = false;
+                magTooltip.textContent = text;
+                magTooltip.style.left = `${Math.min(window.innerWidth - 360, e.clientX + 16)}px`;
+                magTooltip.style.top = `${Math.min(window.innerHeight - 120, e.clientY + 16)}px`;
+            } else {
+                magTooltip.hidden = true;
+            }
+        }
+    });
+
+    function updateCardUI(tool, active, dots = "") {
+        const card = document.querySelector(`[data-ht-tool="${tool}"]`);
+        if (!card) return;
+        card.classList.toggle("active", active);
+        const dotEl = $(`dot-${tool}`);
+        if (dotEl) dotEl.textContent = dots;
+    }
+
+    document.querySelectorAll(".ht-tool-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const tool = btn.dataset.htTool;
+
+            switch (tool) {
+                case "contrast":
+                    state.contrast = !state.contrast;
+                    document.body.classList.toggle("high-contrast", state.contrast);
+                    updateCardUI(tool, state.contrast);
+                    break;
+
+                case "fontSize":
+                    state.fontSize = (state.fontSize + 1) % 4;
+                    document.documentElement.style.setProperty("--base", `${16 + state.fontSize * 2}px`);
+                    updateCardUI(tool, state.fontSize > 0, "•".repeat(state.fontSize));
+                    break;
+
+                case "readableFont":
+                    state.readableFont = !state.readableFont;
+                    document.body.classList.toggle("readable-font", state.readableFont);
+                    updateCardUI(tool, state.readableFont);
+                    break;
+
+                case "boldText":
+                    state.boldText = !state.boldText;
+                    document.body.classList.toggle("ht-bold-text", state.boldText);
+                    updateCardUI(tool, state.boldText);
+                    break;
+
+                case "lineHeight":
+                    state.lineHeight = (state.lineHeight + 1) % 3;
+                    document.body.classList.remove("ht-line-1", "ht-line-2");
+                    if (state.lineHeight > 0) document.body.classList.add(`ht-line-${state.lineHeight}`);
+                    updateCardUI(tool, state.lineHeight > 0, "•".repeat(state.lineHeight));
+                    break;
+
+                case "letterSpacing":
+                    state.letterSpacing = (state.letterSpacing + 1) % 3;
+                    document.body.classList.remove("ht-space-1", "ht-space-2");
+                    if (state.letterSpacing > 0) document.body.classList.add(`ht-space-${state.letterSpacing}`);
+                    updateCardUI(tool, state.letterSpacing > 0, "•".repeat(state.letterSpacing));
+                    break;
+
+                case "siteReader":
+                    state.siteReader = !state.siteReader;
+                    updateCardUI(tool, state.siteReader);
+                    if (state.siteReader && "speechSynthesis" in window) {
+                        speechSynthesis.cancel();
+                        const u = new SpeechSynthesisUtterance(document.querySelector("main").innerText);
+                        u.lang = "pt-BR";
+                        u.onend = () => { state.siteReader = false; updateCardUI(tool, false); };
+                        speechSynthesis.speak(u);
+                    } else if ("speechSynthesis" in window) {
+                        speechSynthesis.cancel();
+                    }
+                    break;
+
+                case "readingMode":
+                    state.readingMode = !state.readingMode;
+                    document.body.classList.toggle("ht-reading-mode", state.readingMode);
+                    updateCardUI(tool, state.readingMode);
+                    break;
+
+                case "readingMask":
+                    state.readingMask = !state.readingMask;
+                    maskTop.hidden = maskBottom.hidden = !state.readingMask;
+                    updateCardUI(tool, state.readingMask);
+                    break;
+
+                case "readingGuide":
+                    state.readingGuide = !state.readingGuide;
+                    guideBar.hidden = !state.readingGuide;
+                    updateCardUI(tool, state.readingGuide);
+                    break;
+
+                case "highlightLinks":
+                    state.highlightLinks = !state.highlightLinks;
+                    document.body.classList.toggle("ht-highlight-links", state.highlightLinks);
+                    updateCardUI(tool, state.highlightLinks);
+                    break;
+
+                case "magnifier":
+                    state.magnifier = !state.magnifier;
+                    if (!state.magnifier) magTooltip.hidden = true;
+                    updateCardUI(tool, state.magnifier);
+                    break;
+
+                case "hideImages":
+                    state.hideImages = !state.hideImages;
+                    document.body.classList.toggle("ht-hide-images", state.hideImages);
+                    updateCardUI(tool, state.hideImages);
+                    break;
+
+                case "pauseAnimations":
+                    state.pauseAnimations = !state.pauseAnimations;
+                    document.body.classList.toggle("ht-pause-animations", state.pauseAnimations);
+                    updateCardUI(tool, state.pauseAnimations);
+                    break;
+
+                case "muteSounds":
+                    state.muteSounds = !state.muteSounds;
+                    if (state.muteSounds && "speechSynthesis" in window) speechSynthesis.cancel();
+                    document.querySelectorAll("audio, video").forEach(m => { m.muted = state.muteSounds; });
+                    updateCardUI(tool, state.muteSounds);
+                    break;
+            }
+        });
+    });
+
+    $("htResetAll").addEventListener("click", () => {
+        Object.keys(state).forEach(k => { state[k] = typeof state[k] === "number" ? 0 : false; });
+        document.documentElement.style.setProperty("--base", "16px");
+        document.body.classList.remove(
+            "high-contrast", "readable-font", "ht-bold-text",
+            "ht-line-1", "ht-line-2", "ht-space-1", "ht-space-2",
+            "ht-reading-mode", "ht-highlight-links", "ht-hide-images", "ht-pause-animations"
+        );
+        guideBar.hidden = maskTop.hidden = maskBottom.hidden = magTooltip.hidden = true;
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
+        document.querySelectorAll(".ht-tool-card").forEach(c => c.classList.remove("active"));
+        document.querySelectorAll(".ht-step-dots").forEach(d => { d.textContent = ""; });
+        showToast("Configurações de acessibilidade restauradas.");
+    });
+})();

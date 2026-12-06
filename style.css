@@ -161,19 +161,15 @@ p {
     line-height: 1;
 }
 
-.brand-mark {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    background: var(--teal);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-size: 1.1875rem;
+.logo-site {
+    height: 55px;
+    border-radius: 15px;
 }
 
-.brand-plus {
-    color: var(--teal);
+.sub-logo-site {
+    width: auto;
+    margin-bottom: 10px;
+    height: 50px;
 }
 
 .brand small {
